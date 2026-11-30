@@ -11,10 +11,8 @@ tradeoffs and the rationale for keeping Mode 2 reachable.
 from __future__ import annotations
 
 import io as _io
-import os
 import sys
 import warnings
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -379,13 +377,13 @@ class RagasPlugin(BaseEvaluationPlugin[RagasConfig]):
     # -----------------------------------------------------------------------
 
     def _run_ragas(self, dataset_df: pd.DataFrame, judge_llm, embeddings, config: RagasConfig) -> pd.DataFrame:
-        from datasets import Dataset
+        from ragas import Dataset
         from ragas import evaluate
         from ragas.run_config import RunConfig
         from ragas.embeddings import LangchainEmbeddingsWrapper
         from ragas.llms import LangchainLLMWrapper
+        from ragas.metrics.collections import ContextPrecision
         from ragas.metrics import (
-            ContextPrecision,
             ContextRecall,
             Faithfulness,
             NoiseSensitivity,
@@ -440,19 +438,6 @@ class RagasPlugin(BaseEvaluationPlugin[RagasConfig]):
     # -----------------------------------------------------------------------
     # Metric reporters (per-language preserved for output compat)
     # -----------------------------------------------------------------------
-
-    @metric("RAGAS Run Success")
-    def run_success(self, evaluation_output: Any) -> list[Measure]:
-        success = evaluation_output.get("success", False)
-        err = evaluation_output.get("error") if not success else None
-        return [
-            Measure(
-                name="RAGAS Run Success",
-                score=1.0 if success else 0.0,
-                description="Indicates if the evaluation run was successful (1.0) or unsuccessful (0.0).",
-                error=err,
-            )
-        ]
 
     @metric("RAGAS Overall Score")
     def overall_score(self, evaluation_output: Any) -> list[Measure]:
