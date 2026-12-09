@@ -63,7 +63,6 @@ from aisc_plugin_interface import (
 from aisc_plugin_interface.models.measure import Measure
 
 from .form_schema import RagasConfig
-from .json_input_provider import RawBytesProvider
 
 
 def _error_result(msg: str) -> dict:
@@ -127,8 +126,8 @@ def _load_dataset_frame(raw: bytes) -> pd.DataFrame:
 @evaluation_input(
     name="dataset-file",
     label="RAG eval dataset, CSV or JSON (columns: user_input, retrieved_contexts, response, reference)",
-    input_provider_class=RawBytesProvider,
     input_type=InputType.DATASET,
+    accepts=["file"],
     required=True,
 )
 class RagasPlugin(BaseEvaluationPlugin[RagasConfig]):

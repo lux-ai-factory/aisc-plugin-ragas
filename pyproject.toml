@@ -5,7 +5,7 @@ description = "AISC evaluation plugin wrapping the ragas RAG-evaluation library 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "aisc-plugin-interface>=0.2.5",
+    "aisc-plugin-interface>=0.10.0",
     # --- wrapper deps ---
     "pandas>=2.0.0",
     "requests>=2.32.0",
