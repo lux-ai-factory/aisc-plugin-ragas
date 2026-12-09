@@ -1,12 +1,8 @@
-"""RAGAS plugin — Mode 1 (eval-only).
+"""RAGAS plugin.
 
 User supplies a 4-column dataset (user_input, retrieved_contexts, response,
-reference) + judge LLM credentials + embedding choice. Plugin calls
-ragas.evaluate() directly. NO RAG built. NO PDF processed.
-
-Mode 2 (build-RAG-from-PDFs-then-evaluate) is preserved as a comment block
-at the bottom of this file. See RAGAS_AISC_Reference.docx section 6 for the
-tradeoffs and the rationale for keeping Mode 2 reachable.
+reference) + judge LLM credentials + embedding choice. The plugin calls
+ragas.evaluate() directly. No RAG is built and no PDF is processed.
 """
 from __future__ import annotations
 
@@ -229,7 +225,7 @@ class RagasPlugin(BaseEvaluationPlugin[RagasConfig]):
         if missing:
             return _error_result(
                 f"Dataset is missing required columns: {sorted(missing)}. "
-                "Mode 1 expects columns: user_input, retrieved_contexts, response, reference."
+                "The dataset must have columns: user_input, retrieved_contexts, response, reference."
             )
 
         self.report_progress(TaskProgress(progress=0.15, extra={"stage": "dataset_loaded"}))
@@ -611,40 +607,3 @@ class RagasPlugin(BaseEvaluationPlugin[RagasConfig]):
                 error=err,
             ))
         return measures
-
-
-# =============================================================================
-# === MODE 2 (commented out) — build RAG from PDFs, then evaluate =============
-# =============================================================================
-# Original Mode 2 implementation preserved here for future re-enable.
-#
-# To re-enable Mode 2 alongside Mode 1:
-#   1. Uncomment the Mode 2 fields in form_schema.py
-#   2. Add a second `@evaluation_input(name="pdf-files", required=False, ...)`
-#      decorator on the class
-#   3. In _run_evaluation: branch on whether pdf-files input is present.
-#      If present -> Mode 2 (build RAG inline, generate answers, then evaluate)
-#      Else       -> Mode 1 (current code)
-#   4. Restore helpers _build_pipeline_llm, _generate_answers,
-#      _generate_paraphrases_and_answers from git history (pre-2026-05-27).
-#
-# Mode 2 took: PDFs + dataset (Q + ground_truth only) + pipeline LLM + judge
-# LLM. Built RAG inline via: PDFLoader -> Chunker -> Embedder(HF) -> FAISS
-# -> Retriever -> LLM. Ran each Q through the built RAG, captured
-# (Q, ctx, answer), called ragas.evaluate() on the captures.
-#
-# Use cases for Mode 2:
-#   - Design exploration ("could a baseline RAG work for these docs?")
-#   - LLM comparison (same RAG architecture, different LLMs)
-#   - Teaching / demo (end-to-end pipeline without external setup)
-#
-# NOT suitable for: testing a customer's actual prod RAG, because the plugin's
-# built RAG architecture (simple chunker + FAISS + stuff_documents prompt) is
-# almost certainly different from prod (Pinecone, re-rankers, query rewriting,
-# custom prompts, hybrid retrieval, etc.). Mode 2 scores reflect the baseline
-# RAG the plugin builds, NOT the customer's real RAG.
-#
-# Original Mode 2 also supported: multilingual evaluation (source_language +
-# target_languages list), paraphrase generation, context translation, all via
-# the LLM Factory translate model. Those features re-emerge with Mode 2.
-# =============================================================================

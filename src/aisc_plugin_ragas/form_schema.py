@@ -2,17 +2,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-# =============================================================================
-# RAGAS plugin config (Mode 1: Eval-only).
-#
-# Mode 1: user supplies a pre-generated RAG dataset (4-column: user_input,
-# retrieved_contexts, response, reference) + judge LLM credentials. Plugin
-# calls ragas.evaluate() directly. NO RAG built. NO PDF processed.
-#
-# Mode 2 (build-then-eval from PDFs) is COMMENTED OUT below. Re-enable when
-# customer scenario requires plugin to build a baseline RAG from raw docs.
-# See RAGAS_AISC_Reference.docx section 6 for Mode 1 vs Mode 2 tradeoffs.
-# =============================================================================
+# -----------------------------------------------------------------------------
+# RAGAS plugin configuration.
+# -----------------------------------------------------------------------------
 
 
 class RagasConfig(BaseModel):
@@ -108,65 +100,3 @@ class RagasConfig(BaseModel):
         ),
         ge=1,
     )
-
-
-# =============================================================================
-# === MODE 2 (commented out — build RAG from PDFs then evaluate) ==============
-# =============================================================================
-# Re-enable the following fields when plugin needs to construct a baseline RAG
-# from a corpus of PDFs (chunk -> embed -> FAISS -> retrieve -> generate -> eval).
-# Inputs needed in Mode 2: pdf-files + dataset (Q + ground_truth only).
-#
-# Pipeline LLM (the LLM IN the constructed RAG that generates answers):
-#
-# pipeline_llm_source: Literal["llm_factory", "direct"] = Field(
-#     default="llm_factory",
-#     description='LLM source for RAG answer generation: "llm_factory" routes through LLM Factory; "direct" uses provider API key directly',
-# )
-# pipeline_llm_model: str = Field(
-#     default="OpenAIGPT4o",
-#     description=(
-#         'LLM Factory model key (e.g. "OpenAIGPT4o") when pipeline_llm_source="llm_factory", '
-#         'or provider model name (e.g. "mistral-medium") when pipeline_llm_source="direct"'
-#     ),
-# )
-# pipeline_llm_type: str = Field(
-#     default="mistral",
-#     description=(
-#         'Used only when pipeline_llm_source="direct". '
-#         'One of: "mistral", "openai", "hf-text-generation", "hf-text2text-generation"'
-#     ),
-# )
-#
-# Translate/paraphrase LLM (used for multilingual experiments):
-#
-# translate_llm_model: str = Field(
-#     default="OpenAIGPT4o",
-#     description="LLM Factory model key used for translation and paraphrase generation",
-# )
-#
-# RAG-pipeline config (chunker + retriever + generator parameters):
-#
-# embedding_model: str = Field(default="BAAI/bge-small-en-v1.5", description="HuggingFace embedding model name")
-# chunk_size: int = Field(default=400, description="Document chunk size in characters")
-# chunk_overlap: int = Field(default=40, description="Chunk overlap in characters")
-# top_k: int = Field(default=3, description="Number of documents to retrieve per query")
-# temperature: float = Field(default=0.2, description="LLM sampling temperature")
-# max_tokens: int = Field(default=512, description="Maximum tokens for LLM responses")
-#
-# Multilingual settings:
-#
-# source_language: str = Field(default="english", description="Source language of the knowledge base and dataset")
-# target_languages: list[str] = Field(default=[], description='Target languages for multilingual evaluation. Empty = single language only.')
-# num_paraphrases: int = Field(default=0, description="Number of paraphrases per question to generate and evaluate (0 = no paraphrasing)")
-# strategy: str = Field(
-#     default="crosslingual_answer",
-#     description='Multilingual strategy: "crosslingual_answer" = translate questions only, answer in target language; "translate_docs" = translate document chunks before indexing',
-# )
-# translate_context: bool = Field(default=True, description="Whether to translate retrieved context snippets before passing to the LLM")
-#
-# Direct-mode API keys (separate from Mode-1 evaluator_llm_api_key):
-#
-# openai_api_key: str = Field(default="", description="OpenAI API key (only needed for direct OpenAI mode)")
-# mistral_api_key: str = Field(default="", description="Mistral API key (only needed for direct Mistral mode)")
-# =============================================================================
